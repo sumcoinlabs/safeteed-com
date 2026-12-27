@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safeteed Map · Community Property Safety Lookups</title>
+<meta name="description" content="Browse the Safeteed community property safety map. See red, yellow and green community alerts for places across the US, with 3 free detailed property lookups.">
+<link rel="canonical" href="https://safeteed.com/sweeper-map/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Safeteed">
+<meta property="og:url" content="https://safeteed.com/sweeper-map/">
+<meta property="og:title" content="Safeteed Map · Community Property Safety Lookups">
+<meta property="og:description" content="See red, yellow and green community safety alerts for places across the US. 3 free detailed property lookups.">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://safeteed.com/">safe<span>teed</span> <small>Map</small></a>
+  <div class="top-actions">
+    <div class="quota" id="quota">3 free checks left</div>
+    <button type="button" class="account-chip" id="account-btn">Sign in</button>
+  </div>
+</header>
+<main>
+  <section class="controls">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="Search address, city, or ZIP…" aria-label="Search address, city, or ZIP" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
+      <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter pins by status">
+      <button type="button" data-tone="" class="on" aria-pressed="true">All</button>
+      <button type="button" data-tone="green" aria-pressed="false"><i class="dot dot-green"></i>Clear</button>
+      <button type="button" data-tone="yellow" aria-pressed="false"><i class="dot dot-yellow"></i>Caution</button>
+      <button type="button" data-tone="red" aria-pressed="false"><i class="dot dot-red"></i>Alert</button>
+    </div>
+  </section>
+  <div class="map-wrap" id="map-wrap">
+    <div id="map" role="application" aria-label="Map of community-reported properties"></div>
+    <div class="map-tools" id="map-tools">
+      <div class="mini-pill" id="basemaps" role="group" aria-label="Map style">
+        <button type="button" data-base="dark" class="on" aria-pressed="true">Dark</button>
+        <button type="button" data-base="light" aria-pressed="false">Light</button>
+        <button type="button" data-base="satellite" aria-pressed="false">Sat</button>
+      </div>
+      <button type="button" class="icon-btn" id="near-me" title="Use my location" aria-label="Use my location">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="fullscreen" title="Fullscreen" aria-label="Toggle fullscreen map" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="tool-msg" id="tool-msg" role="status" hidden></div>
+    </div>
+  </div>
+  <p class="map-note"><span id="demo-note" hidden>[DEMO] pins are fictional examples on uninhabited open land. </span>Community reports are informational; a green status is not a guarantee.</p>
+</main>
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="close" id="modal-close" aria-label="Close">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="map.js"></script>
+</body>
+</html>
