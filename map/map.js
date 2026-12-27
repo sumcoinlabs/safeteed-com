@@ -27,7 +27,6 @@
   var US_CENTER = [39.8, -98.5];
   var pins = [];
   var markers = {};
-  var toneFilter = '';
   var userMovedMap = false;
   var gpsUsed = false;
   var remaining = 3;
@@ -182,10 +181,6 @@
       '<p style="margin:10px 0 0"><button class="primary" data-unlock="' + esc(p.id) + '">View Safety Report</button></p></div>';
   }
 
-  function matches(p) {
-    if (toneFilter && info(p.status).tone !== toneFilter) return false;
-    return true;
-  }
   var STATE_NAMES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
   function searchText(p) {
     var addr = addressOf(p);
@@ -205,7 +200,7 @@
   function render() {
     layer.clearLayers();
     markers = {};
-    var visible = pins.filter(matches);
+    var visible = pins;
     visible.forEach(function (p) {
       var tone = info(p.status).tone;
       // 44x44 invisible touch target around a sleek 14px dot so a single thumb tap on iPhone opens the pin.
@@ -324,19 +319,6 @@
     if (u) { unlock(u.getAttribute('data-unlock')); return; }
   });
 
-  var filters = document.getElementById('filters');
-  filters.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-tone]');
-    if (!b) return;
-    toneFilter = b.getAttribute('data-tone');
-    Array.prototype.forEach.call(filters.querySelectorAll('button'), function (x) {
-      var on = x === b;
-      x.classList.toggle('on', on);
-      x.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    render();
-  });
-
   // ---- Search autocomplete (dropdown only while typing) --------------------
   var searchInput = document.getElementById('search');
   var suggestions = document.getElementById('suggestions');
@@ -363,15 +345,6 @@
     var p = null;
     pins.forEach(function (x) { if (x.id === id) p = x; });
     if (!p) return;
-    if (toneFilter && info(p.status).tone !== toneFilter) {
-      toneFilter = '';
-      Array.prototype.forEach.call(filters.querySelectorAll('button'), function (x) {
-        var on = x.getAttribute('data-tone') === '';
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      render();
-    }
     var m = markers[id];
     userMovedMap = true;
     hideSuggestions();
@@ -464,9 +437,10 @@
   function renderAccountChip() {
     var btn = document.getElementById('account-btn');
     if (!btn) return;
-    if (account.pro_active) btn.textContent = 'Pro · Manage';
-    else if (account.authenticated) btn.textContent = 'Account';
-    else btn.textContent = 'Sign in';
+    // The header chip is only for signed-in visitors (account status / sign out).
+    // Anonymous visitors sign in from "Already a Pro member? Sign in" in the paywall.
+    btn.hidden = !account.authenticated;
+    btn.textContent = account.pro_active ? 'Pro · Manage' : 'Account';
     if (account.pro_active) setQuota(null);
   }
   function refreshAccount() {

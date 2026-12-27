@@ -20,7 +20,7 @@
   <a class="brand" href="https://safeteed.com/">safe<span>teed</span> <small>Map</small></a>
   <div class="top-actions">
     <div class="quota" id="quota">3 free checks left</div>
-    <button type="button" class="account-chip" id="account-btn">Sign in</button>
+    <button type="button" class="account-chip" id="account-btn" hidden>Account</button>
   </div>
 </header>
 <main>
@@ -29,12 +29,6 @@
       <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="search" type="search" placeholder="Search address, city, or ZIP…" aria-label="Search address, city, or ZIP" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
       <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
-    </div>
-    <div class="filters" id="filters" role="group" aria-label="Filter pins by status">
-      <button type="button" data-tone="" class="on" aria-pressed="true">All</button>
-      <button type="button" data-tone="green" aria-pressed="false"><i class="dot dot-green"></i>Clear</button>
-      <button type="button" data-tone="yellow" aria-pressed="false"><i class="dot dot-yellow"></i>Caution</button>
-      <button type="button" data-tone="red" aria-pressed="false"><i class="dot dot-red"></i>Alert</button>
     </div>
   </section>
   <div class="map-wrap" id="map-wrap">
