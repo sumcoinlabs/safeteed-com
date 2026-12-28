@@ -82,3 +82,31 @@ iframe{max-width:100%}
   .float-card-left{left:0}
   .float-card-right{right:0}
 }
+
+
+/* Mobile horizontal overflow fix: keep decorative glows/rings inside the viewport
+   so the page itself is never wider than the screen (no sideways swipe on phones). */
+.showcase-glow{
+  max-width:100%}
+
+.launch-orb{
+  width:min(400px,100%)}
+
+.launch-inner::before{
+  width:min(700px,100%)}
+
+.launch-inner::after{
+  width:min(495px,100%)}
+
+@media (max-width:1100px){
+  .ambient-one{
+  right:0;width:min(780px,100%)}
+
+  .ambient-two{
+  left:0;width:min(660px,100%)}
+}
+
+@media (max-width:580px){
+  .showcase-glow{
+  width:min(460px,100%)}
+}
