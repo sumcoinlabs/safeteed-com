@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**", "fix/**", "rename/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-site:
+    name: Validate static site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Required pages exist
+        run: |
+          set -euo pipefail
+          for f in site/index.html site/privacy/index.html site/tos/index.html site/dispute/index.html site/assets/style.css map/index.html; do
+            test -s "$f" || { echo "Missing or empty: $f"; exit 1; }
+          done
+      - name: HTML parses
+        run: |
+          python3 - <<'PY'
+          import html.parser, pathlib, sys
+          bad = 0
+          for p in list(pathlib.Path("site").rglob("*.html")) + list(pathlib.Path("map").rglob("*.html")):
+              parser = html.parser.HTMLParser()
+              try:
+                  parser.feed(p.read_text(encoding="utf-8"))
+                  parser.close()
+              except Exception as e:
+                  print(f"{p}: {e}"); bad = 1
+              else:
+                  print(f"parsed {p}")
+          sys.exit(bad)
+          PY
+      - name: No user-facing Sweeper mentions
+        run: |
+          set -euo pipefail
+          # Internal route identifiers kept for installed apps and old links are allowed.
+          if grep -rniI "sweeper" site map --exclude-dir=vendor \
+              | sed -E 's#/sweeper-(api|map|admin)#/#Ig' \
+              | grep -i "sweeper"; then
+            echo "Found user-facing 'Sweeper' text. The product name is Safeteed."
+            exit 1
+          fi
+          echo "No stray user-facing Sweeper mentions."
+      - name: Relative and root-relative assets resolve
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path("site")
+          attr = re.compile(r'(?:src|href)\s*=\s*["\']([^"\'#?]+)', re.I)
+          missing = []
+          for page in root.rglob("*.html"):
+              for ref in attr.findall(page.read_text(encoding="utf-8")):
+                  if re.match(r'^(https?:|mailto:|tel:|data:|//)', ref):
+                      continue
+                  if ref.startswith("/"):
+                      # Served routes proxied to the backend are not files in this repo.
+                      if ref.startswith(("/safeteed-api/", "/sweeper-api/", "/map/", "/downloads/", "/sweeper-map/", "/sweeper-admin/")):
+                          continue
+                      target = root / ref.lstrip("/")
+                  else:
+                      target = page.parent / ref
+                  if ref.endswith("/"):
+                      target = target / "index.html"
+                  if not target.exists():
+                      missing.append(f"{page}: {ref}")
+          if missing:
+              print("Broken asset references:")
+              print("\n".join(missing))
+              sys.exit(1)
+          print("All local asset references resolve.")
+          PY
+      - name: Dispute page is wired to the dispute API
+        run: |
+          set -euo pipefail
+          grep -q "/api/v1" site/dispute/index.html
+          grep -q "/properties/" site/dispute/index.html
+          grep -q "/disputes" site/dispute/index.html
+          grep -q "/assets/style.css" site/dispute/index.html
+          grep -q "Safeteed" site/dispute/index.html
