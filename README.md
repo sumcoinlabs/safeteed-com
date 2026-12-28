@@ -2,16 +2,16 @@
 
 Public frontend for **https://safeteed.com** (Safeteed).
 
-This repository holds only the static files that are served to visitors' browsers. It is intentionally separate from [`sumcoinlabs/sweeper`](https://github.com/sumcoinlabs/sweeper) and from the Safeteed backend, which stay private.
+This repository holds only the static files that are served to visitors' browsers. It is intentionally separate from the private Safeteed application repository and from the Safeteed backend, which stay private.
 
 ## Layout
 
 | Path | Source on the live site | Contents |
 | --- | --- | --- |
 | `site/` | `/` (website document root) | Landing page, Privacy Policy, Terms of Service, CSS/JS, icons, favicons, social preview images, `robots.txt`, `sitemap.xml`, web manifest |
-| `map/` | `/sweeper-map/` | Public Safeteed community safety map: `index.html`, `map.css`, `map.js`, `demo-assets/` (demo pin preview images), and the vendored Leaflet library under `vendor/leaflet/` (BSD-2-Clause, see its `LICENSE`) |
+| `map/` | `/map/` | Public Safeteed community safety map: `index.html`, `map.css`, `map.js`, `demo-assets/` (demo pin preview images), and the vendored Leaflet library under `vendor/leaflet/` (BSD-2-Clause, see its `LICENSE`) |
 
-To mirror the live layout, deploy `site/` as the site root and `map/` as `/sweeper-map/`.
+To mirror the live layout, deploy `site/` as the site root and `map/` as `/map/`.
 
 ## What is NOT in this repository
 
@@ -25,4 +25,4 @@ The map frontend talks to the public Safeteed API over HTTPS at runtime; that AP
 
 ## robots.txt note
 
-`site/robots.txt` lists `Disallow: /sweeper-admin/` and `Disallow: /sweeper-api/`. This is ordinary public SEO configuration telling crawlers not to index those paths; it exposes nothing about them.
+`site/robots.txt` lists `Disallow: /safeteed-admin/` and `Disallow: /safeteed-api/`. This is ordinary public SEO configuration telling crawlers not to index those paths; it exposes nothing about them.
