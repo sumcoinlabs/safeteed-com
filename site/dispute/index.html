@@ -67,6 +67,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #80efd6;outline-offset:3p
 #lookup-results button{width:100%;text-align:left;border-radius:10px;font-weight:500}
 #selected-property{color:#8cfbdc;margin-top:10px}
 .field-error{color:#ffb4a2;font-size:13px;margin-top:6px;min-height:0}
+.hp-field{position:absolute!important;left:-10000px!important;top:auto;width:1px;height:1px;overflow:hidden}
 .counter{float:right;color:#8fb0b8;font-size:13px;font-weight:400}
 .result{border-radius:14px;padding:20px 22px;margin:0 0 28px}
 .result.success{border:1px solid #3f9d86;background:rgba(16,70,62,.8);color:#e2fff7}
@@ -131,6 +132,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #80efd6;outline-offset:3p
 <span id="statement-hint" class="hint">Between 10 and 2000 characters. Explain why the listing is inaccurate or should be removed.</span>
 <div id="statement-error" class="field-error" aria-live="polite"></div>
 
+<div class="hp-field" aria-hidden="true">
+<label for="website">Leave this field empty</label>
+<input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+</div>
 <label for="contact-token">Reference code (optional)</label>
 <div class="row">
 <input type="text" id="contact-token" spellcheck="false" autocomplete="off" aria-describedby="token-hint token-error">
@@ -157,6 +162,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #80efd6;outline-offset:3p
   var $ = function (id) { return document.getElementById(id); };
   var form = $('dispute-form');
   var properties = null;
+  var challenge = null;
+  function loadChallenge() {
+    return fetch(API + '/disputes/challenge', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (c) { challenge = c; return c; })
+      .catch(function () { challenge = null; return null; });
+  }
+  loadChallenge();
 
   function setText(el, text) { el.textContent = text || ''; }
 
@@ -275,11 +288,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #80efd6;outline-offset:3p
     btn.textContent = 'Submitting…';
     var body = { statement: v.statement };
     if (v.token) body.contact_token = v.token;
-    fetch(API + '/properties/' + encodeURIComponent(v.id) + '/disputes', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+    body.website = $('website').value;
+    (challenge ? Promise.resolve(challenge) : loadChallenge()).then(function (c) {
+      if (!c) throw new Error('challenge unavailable');
+      body.challenge_started_at = c.started_at;
+      body.challenge_token = c.token;
+      return fetch(API + '/properties/' + encodeURIComponent(v.id) + '/disputes', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
     }).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (data) { return { status: r.status, data: data }; });
     }).then(function (res) {
