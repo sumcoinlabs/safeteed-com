@@ -22,8 +22,8 @@
     other_safety_concern: 'Other safety concern'
   };
   var STATUSES = ['verified_alert', 'under_review', 'disputed', 'community_noted', 'unverified'];
-  var API = '/sweeper-api/api/v1/public';
-  var ASSETS = '/sweeper-map/demo-assets/';
+  var API = '/safeteed-api/api/v1/public';
+  var ASSETS = '/map/demo-assets/';
   var US_CENTER = [39.8, -98.5];
   var pins = [];
   var markers = {};

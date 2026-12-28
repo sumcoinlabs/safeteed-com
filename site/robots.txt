@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /sweeper-admin/
-Disallow: /sweeper-api/
+Disallow: /safeteed-admin/
+Disallow: /safeteed-api/
 
 Sitemap: https://safeteed.com/sitemap.xml
